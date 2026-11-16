@@ -3,5 +3,10 @@
 name: MoMaGripperStateRunner
 spec_type: semantic_interface
 spec_version: 1.2
-description: "Reads the soft two-finger gripper state on the Omron MoMa platform."
+description: "Reads the MoMa soft two-finger gripper state from the shared state topic."
 redefines: gripper_capabilities/GripperStateRunner
+interface:
+  topics:
+    "/gripper_joint_states":
+      type: "sensor_msgs::msg::JointState"
+      description: "Joint-state stream containing the MoMa gripper joints."

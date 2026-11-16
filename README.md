@@ -24,9 +24,10 @@ MoMa semantic interfaces redefine the generic interfaces directly. The current c
 - `MoMaNav2LaunchRunner` starts `moma_ros/ld250_tm12x.launch.py`, which owns the LD250 base, TM12X arm, MoveIt, and Nav2 bringup.
 - `MoMaGraspingLaunchRunner` starts only the grasping motion-execution nodes with the MoMa motion and workspace configuration; it depends on the MoMa Nav2 launch provider rather than starting another robot stack.
 - MoMa gripper command/state providers depend on `gripper_capabilities/GripperLaunchRunner`.
+- MoMa gripper semantic interfaces redefine the generic gripper interfaces directly and declare `/gripper_command` and `/gripper_joint_states`; they do not depend on semantic-interface inheritance.
 - `MoMaMobileManipulatorLaunchRunner` starts the MoMa task-feasibility coordinator after the robot and grasping providers are ready.
 
-Do not launch another whole-platform bringup alongside the MoMa Nav2 provider. In particular, do not combine this provider with `grasping_omron_moma/ld250_tm12x_soft_two_fingers.launch.py`, which also owns robot bringup.
+Do not launch another whole-platform bringup alongside the MoMa Nav2 provider. In particular, do not combine this provider with `grasping_custom_omron_moma/ld250_tm12x_soft_two_fingers.launch.py`, which also owns robot bringup.
 
 ## Plan Groups
 

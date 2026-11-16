@@ -9,9 +9,9 @@ def generate_launch_description():
     motion_execution_launch = PathJoinSubstitution([
         FindPackageShare('grasping_control'), 'launch', 'motion_execution.launch.py'])
     motion_config = PathJoinSubstitution([
-        FindPackageShare('grasping_omron_moma'), 'config', 'motion_config.yaml'])
+        FindPackageShare('grasping_custom_omron_moma'), 'config', 'motion_config.yaml'])
     workspace_file = PathJoinSubstitution([
-        FindPackageShare('grasping_omron_moma'), 'config', 'crlab_table.yaml'])
+        FindPackageShare('grasping_custom_omron_moma'), 'config', 'crlab_table.yaml'])
 
     return LaunchDescription([
         IncludeLaunchDescription(
@@ -20,7 +20,7 @@ def generate_launch_description():
                 'motion_config_file': motion_config,
                 'workspace_file': workspace_file,
                 'default_scene_name': 'crlab_table',
-                'default_scene_package': 'grasping_omron_moma',
+                'default_scene_package': 'grasping_custom_omron_moma',
                 'startup_activate_default_scene': 'true',
                 'launch_feasiblity_service': 'true',
             }.items(),

@@ -101,11 +101,17 @@ RUN git clone https://github.com/CollaborativeRoboticsLab/tmr_ros2_grasping_capa
 
 RUN git clone https://github.com/CollaborativeRoboticsLab/grippers.git
 RUN git clone https://github.com/CollaborativeRoboticsLab/gripper_capabilities.git -b experience-integration
+
+RUN git clone https://github.com/CollaborativeRoboticsLab/onrobot_grippers.git
+RUN git clone https://github.com/CollaborativeRoboticsLab/onrobot_capabilities.git
+
 RUN git clone https://github.com/CollaborativeRoboticsLab/omron_gripper_capabilities.git
 
 RUN git clone https://github.com/CollaborativeRoboticsLab/grasping.git
 RUN git clone https://github.com/CollaborativeRoboticsLab/grasping_capabilities.git -b experience-integration
-RUN git clone https://github.com/CollaborativeRoboticsLab/grasping_omron_moma.git
+RUN git clone https://github.com/CollaborativeRoboticsLab/grasping_omron_moma_custom.git
+RUN git clone https://github.com/CollaborativeRoboticsLab/grasping_omron_moma_onrobot.git
+
 
 RUN git clone https://github.com/CollaborativeRoboticsLab/omron_moma.git
 RUN git clone https://github.com/CollaborativeRoboticsLab/omron_moma_simulations.git

@@ -3,5 +3,10 @@
 name: MoMaGripperCommandRunner
 spec_type: semantic_interface
 spec_version: 1.2
-description: "Commands the soft two-finger gripper on the Omron MoMa platform."
+description: "Commands the MoMa soft two-finger gripper through the shared gripper action endpoint."
 redefines: gripper_capabilities/GripperCommandRunner
+interface:
+  actions:
+    "/gripper_command":
+      type: "control_msgs::action::GripperCommand"
+      description: "MoMa gripper position and effort command action."

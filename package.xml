@@ -15,7 +15,7 @@
   <exec_depend>fabric_server</exec_depend>
   <exec_depend>grasping_control</exec_depend>
   <exec_depend>grasping_capabilities</exec_depend>
-  <exec_depend>grasping_omron_moma</exec_depend>
+  <exec_depend>grasping_custom_omron_moma</exec_depend>
   <exec_depend>gripper_capabilities</exec_depend>
   <exec_depend>mobile_manipulator_capabilities</exec_depend>
   <exec_depend>mobile_manipulator_ros</exec_depend>

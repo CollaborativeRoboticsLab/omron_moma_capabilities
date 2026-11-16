@@ -94,7 +94,7 @@ RUN git clone https://github.com/CollaborativeRoboticsLab/mobile_manipulator.git
 RUN git clone https://github.com/CollaborativeRoboticsLab/mobile_manipulator_capabilities.git
 RUN git clone https://github.com/CollaborativeRoboticsLab/grasping_capabilities.git -b experience-integration
 RUN git clone https://github.com/CollaborativeRoboticsLab/gripper_capabilities.git -b experience-integration
-RUN git clone https://github.com/CollaborativeRoboticsLab/grasping_omron_moma.git
+RUN git clone https://github.com/CollaborativeRoboticsLab/grasping_omron_moma_custom.git
 RUN git clone https://github.com/CollaborativeRoboticsLab/fabric_generator_prompttools.git
 RUN git clone https://github.com/CollaborativeRoboticsLab/omron_amr_capabilities.git
 RUN git clone https://github.com/CollaborativeRoboticsLab/omron_gripper_capabilities.git
