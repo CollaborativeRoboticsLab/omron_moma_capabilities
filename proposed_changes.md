@@ -16,43 +16,41 @@ relative to `src/` unless otherwise stated.
   The MoMa and Omron gripper test jobs exited successfully, but the available
   logs do not establish that any tests executed. This is build evidence only,
   not validation of discovery, launch behavior, or hardware.
-* All 11 current MoMa semantic interfaces redefine generic interfaces directly.
-  Capabilities2 has launch supervision and ordered shutdown improvements, but
-  cascading inheritance and safe selection between managed and external stacks
-  with AMR and MoMa registered together remain open.
+* Eight MoMa semantic interfaces now inherit from AMR, Omron gripper, or TMR
+  grasping semantics. The three mobile-manipulator interfaces retain their
+  generic parents. The MoMa and Omron gripper command/state semantics still
+  declare endpoints in `interface` blocks that the semantic loader does not
+  read. The new parents do not change effective endpoint names; deployed
+  endpoints and any required `remappings` still need verification.
 * The November 29 fetch left local branches unchanged. Fabric was 8 commits
   behind `origin/experience-integration` (`c2bf2c2`), and Fabric Experience GUI
   was 5 behind `origin/main` (`d969c80`). Recheck plan validation and generation
   against the Fabric revision selected for integration; the incoming commits
   are not part of this local baseline.
 
-## Next: Cascading Semantic Interfaces
+## Cascading Semantic Interfaces
 
-Plan a Capabilities2 change that allows a semantic interface to redefine
-another semantic interface. The intended chains are generic Nav2 -> Omron AMR
+Capabilities2 now allows a semantic interface to redefine another semantic
+interface in the local workspace. The adopted chains are generic Nav2 -> Omron AMR
 -> Omron MoMa, generic gripper -> Omron gripper -> Omron MoMa, and generic
 grasping -> TMR grasping -> Omron MoMa. Omron MoMa also specializes the generic
 mobile-manipulator interfaces. Dependencies must point from child to parent;
 parent packages must not depend on or reference MoMa.
 
-Today the semantic `redefines` database foreign key points only to ordinary
-interfaces, and remapping and provider lookup resolve at most one semantic
-level. The current MoMa semantics therefore redefine generic interfaces
-directly; the package dependency graph is not recursive semantic inheritance.
+Use a fresh Capabilities2 database; the previous schema is not migrated. The
+server resolves the full chain and applies remappings parent first, then
+provider last. Discovery prefers direct providers, then providers of the
+nearest ancestor. Focused tests cover missing parents and retry, self-cycles,
+remapping order, namespace inheritance, and provider selection.
 
-* Design schema and existing-database migration for generic or semantic parents,
-  deferred loading, missing parents, and cycle rejection.
-* Resolve the full inheritance chain and define remapping and namespace ordering.
-* Define and test direct versus inherited provider precedence, runnable
-  discovery, generic-plan compatibility, and managed/external launch ownership
-  without starting duplicate stacks or selecting the wrong robot.
-* Add regression tests for multi-level inheritance, load order, migration,
-  missing parents, cycles, remappings, provider selection, simultaneous robot
-  registrations, and existing single-level behavior.
-* After the loader and compatibility tests pass, update MoMa semantic
-  `redefines` targets to the corresponding AMR, Omron gripper, and TMR semantic
-  interfaces; retain generic mobile-manipulator parents. Verify discovery,
-  exports, plans, and non-motion integration before any approved robot use.
+* The server and MoMa packages built successfully. All 17 MoMa plans passed
+  static export-reference checks. An isolated server with a fresh database
+  discovered 22 expected direct provider bindings across AMR, MoMa, Omron
+  gripper, and TMR grasping. No parent provider was advertised for a MoMa
+  interface, and no capabilities were started.
+* Verify generic-plan discovery in Fabric and managed/external launch
+  ownership in non-motion integration before approved robot use. Provider
+  launch bindings and launch behavior were not changed by adoption.
 
 ## AMR Reference And Alignment Scope
 
@@ -78,8 +76,7 @@ directly; the package dependency graph is not recursive semantic inheritance.
   installation, provider implementation, parameter metadata and dependency
   declarations. Record already-conforming definitions and any blockers; the
   package list below is a starting point, not an exhaustive scope limit.
-  Keep MoMa semantics on generic bases for now; verify navigation provider
-  selection and launch ownership without starting a duplicate driver.
+  Verify navigation launch ownership without starting a duplicate driver.
   Align all other pairs with the same supported registration, naming,
   dependency and readiness conventions where applicable, while preserving each
   generic contract and verifying its own runtime, endpoints and safety limits.
@@ -124,8 +121,8 @@ directly; the package dependency graph is not recursive semantic inheritance.
 
 ## P0: Robot-specific semantic interfaces
 
-MoMa currently has its own navigation semantics and providers that redefine
-generic Nav2 interfaces; verify their behavior and interoperability with AMR.
+MoMa has its own navigation providers and semantic interfaces that inherit
+from AMR semantics; verify runtime interoperability with AMR.
 Inventory and align the remaining interface, provider and semantic-interface
 specifications across the affected packages as part of future implementation,
 not in this planning-only change. Consider Omron-specific perception, arm,

@@ -21,6 +21,9 @@
   <exec_depend>mobile_manipulator_ros</exec_depend>
   <exec_depend>moma_ros</exec_depend>
   <exec_depend>nav2_capabilities</exec_depend>
+  <exec_depend>omron_amr_capabilities</exec_depend>
+  <exec_depend>omron_gripper_capabilities</exec_depend>
+  <exec_depend>tmr_ros2_grasping_capabilities</exec_depend>
   <exec_depend>capabilities2_runner</exec_depend>
 
   <test_depend>ament_lint_auto</test_depend>
@@ -99,7 +102,7 @@
       providers/MoMaMoveToNamedPoseRunner.yaml
     </capability_provider>
     <capability_provider>
-      providers/MoMaMobileManipulatorLaunchRunner.yaml
+      providers/MoMaCustomMobileManipulatorLaunchRunner.yaml
     </capability_provider>
     <capability_provider>
       providers/MoMaCheckTaskFeasibilityRunner.yaml
