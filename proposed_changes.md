@@ -48,16 +48,21 @@ remapping order, namespace inheritance, and provider selection.
   discovered 22 expected direct provider bindings across AMR, MoMa, Omron
   gripper, and TMR grasping. No parent provider was advertised for a MoMa
   interface, and no capabilities were started.
-* The validation-only shared-catalog smoke test passed all seven AMR plans and
-  all 17 MoMa plans and rejected an explicit AMR provider on a MoMa waypoint.
-  All four generic Nav2 plans failed: Fabric could not find the explicit
-  `nav2_capabilities/WaypointRunner` interface/provider pair in the runnable
-  catalog with the robot semantics registered. The probe made no prompt calls
-  and left no capabilities running. From the sourced colcon workspace root,
+* The validation-only shared-catalog smoke test passed all 29 checks: seven
+  AMR plans, 17 MoMa plans, four generic Nav2 plans, and rejection of an explicit
+  AMR provider on a MoMa waypoint. Fabric opts into generic pairs for plan
+  validation; the default catalog used for discovery and generation is
+  unchanged. The probe made no prompt calls and left no capabilities running.
+  From the sourced colcon workspace root,
   rerun with `python3 src/omron_moma_capabilities/test/check_shared_catalog.py`.
-* Resolve generic explicit-provider validation before testing managed versus
-  external launch ownership in simulation. Do not solve this by choosing a
-  robot-specific provider implicitly. No launch or hardware behavior was tested.
+* Rebuild and deploy `GetRunnableSpecs` service clients and the server together
+  because the ROS request type gained an `include_generic` field. Managed
+  versus external ownership now has a readiness-only Capabilities2 plugin.
+  Mocked ROS tests verified zero launch goals or cancellations for external
+  acquisition and release, including a provider shared by two bonds. Managed
+  cancellation tests still pass. Configure explicit robot-specific provider
+  bindings and verify duplicate-stack avoidance in simulation before use;
+  the shipped robot launch providers are unchanged.
 
 ## AMR Reference And Alignment Scope
 
