@@ -48,9 +48,16 @@ remapping order, namespace inheritance, and provider selection.
   discovered 22 expected direct provider bindings across AMR, MoMa, Omron
   gripper, and TMR grasping. No parent provider was advertised for a MoMa
   interface, and no capabilities were started.
-* Verify generic-plan discovery in Fabric and managed/external launch
-  ownership in non-motion integration before approved robot use. Provider
-  launch bindings and launch behavior were not changed by adoption.
+* The validation-only shared-catalog smoke test passed all seven AMR plans and
+  all 17 MoMa plans and rejected an explicit AMR provider on a MoMa waypoint.
+  All four generic Nav2 plans failed: Fabric could not find the explicit
+  `nav2_capabilities/WaypointRunner` interface/provider pair in the runnable
+  catalog with the robot semantics registered. The probe made no prompt calls
+  and left no capabilities running. From the sourced colcon workspace root,
+  rerun with `python3 src/omron_moma_capabilities/test/check_shared_catalog.py`.
+* Resolve generic explicit-provider validation before testing managed versus
+  external launch ownership in simulation. Do not solve this by choosing a
+  robot-specific provider implicitly. No launch or hardware behavior was tested.
 
 ## AMR Reference And Alignment Scope
 
