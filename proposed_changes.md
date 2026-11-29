@@ -5,10 +5,26 @@ with the format already used by `omron_amr_capabilities`, the reference.
 This covers every capability interface, provider and semantic interface, not
 just Omron-specific packages. Check runtime contracts against the deployed
 robots and current Fabric and Capabilities2 APIs; the reference format is not
-evidence of hardware validation or multi-robot compatibility. MoMa currently
-redefines generic interfaces directly. The latest focused MoMa build was blocked
-by missing installed mobile-manipulator and grasping dependencies. Paths below
-are relative to `src/` unless otherwise stated.
+evidence of hardware validation or multi-robot compatibility. Paths below are
+relative to `src/` unless otherwise stated.
+
+## Current Baseline
+
+* The saved November 16, 2026 logs show two successful focused builds of
+  `omron_moma_capabilities` and `omron_gripper_capabilities`. A later focused
+  build passed for `grasping_capabilities` and `omron_gripper_capabilities`.
+  The MoMa and Omron gripper test jobs exited successfully, but the available
+  logs do not establish that any tests executed. This is build evidence only,
+  not validation of discovery, launch behavior, or hardware.
+* All 11 current MoMa semantic interfaces redefine generic interfaces directly.
+  Capabilities2 has launch supervision and ordered shutdown improvements, but
+  cascading inheritance and safe selection between managed and external stacks
+  with AMR and MoMa registered together remain open.
+* The November 29 fetch left local branches unchanged. Fabric was 8 commits
+  behind `origin/experience-integration` (`c2bf2c2`), and Fabric Experience GUI
+  was 5 behind `origin/main` (`d969c80`). Recheck plan validation and generation
+  against the Fabric revision selected for integration; the incoming commits
+  are not part of this local baseline.
 
 ## Next: Cascading Semantic Interfaces
 
@@ -49,14 +65,15 @@ directly; the package dependency graph is not recursive semantic inheritance.
   starts `amr_ros/ld250.launch.py`, with RViz disabled and an empty namespace.
   It waits for `planner_server`, `bt_navigator` and the `navigate_to_pose`
   action, each with a 60-second timeout. The launch owns the LD250 hardware
-  interface and Nav2 with online SLAM by default. The package exports two
-  semantic interfaces and three providers, not a separate AMR launch interface
-  or perception provider.
-* Discover all workspace packages exporting capability specifications, including
-  definitions in packages not named `*_capabilities` such as
-  `capabilities2/capabilities2_runner`. Inventory every interface, provider and
-  semantic interface, and map each plan reference and dependency to its actual
-  exported specification. Migrate each definition that does not already follow
+  interface and Nav2 with online SLAM by default. The package exports three
+  semantic interfaces (waypoint, robot pose and undocking) and four providers,
+  not a separate AMR launch interface or perception provider. `AMRUndockingRunner`
+  redefines the generic Nav2 undocking interface, has a matching AMR provider,
+  and is explicitly referenced by all seven AMR plans.
+* Use the discovered capability-exporting packages below as the starting point,
+  including `capabilities2/capabilities2_runner`. Inventory every interface,
+  provider and semantic interface, and map each plan reference and dependency
+  to its actual exported specification. Migrate each definition that does not already follow
   the AMR reference format, including applicable spec version, registration,
   installation, provider implementation, parameter metadata and dependency
   declarations. Record already-conforming definitions and any blockers; the
@@ -185,23 +202,33 @@ providers, lifecycle and rollback, and document any unresolved limitations.
   mobile-manipulator feasibility/search/execute examples against their interfaces
   and the approved-base-pose policy before use.
 
-## Per-package review summary
+## Capability Exporters
+
+The current source manifest scan found the following 13 exporters. These are
+review targets, not a list of validated or migrated packages.
 
 | Package | Result and planned focus |
 | --- | --- |
 | `omron_amr_capabilities` | Ground-truth AMR navigation definitions and plans; validate launch ownership, readiness and shared discovery before reuse. |
-| `capabilities2_runner` and any other capability-exporting workspace packages | Inventory and migrate all exported specifications to the reference format, preserving their actual runtime contracts. |
-| `turtlebot_capabilities` | If present, reconcile its contracts and examples with current APIs without substituting AMR hardware assumptions. |
+| `capabilities2_runner` | Inventory exported runner specifications and preserve their runtime contracts. |
 | `nav2_capabilities` | Launch ownership/readiness, wrapper, dependency and accurate action/frame docs. |
 | `fp_perception_capabilities` | Launch ownership/config/readiness, wrapper and duplicate-server docs. |
 | `fabric_capabilities` | Audit current generation interface docs, examples and wrapper arguments. |
 | `prompt_capabilities` | Stale removed-runner docs and wrapper arguments; preserve current prompt contracts. |
 | `grasping_capabilities` | Generic interfaces/providers and arm/scene ownership; verify plan references in specialized packages. |
 | `gripper_capabilities` | Generic interfaces/providers; validate robot-specific command limits separately. |
+| `omron_gripper_capabilities` | Verify semantic remappings, provider pairing and launch ownership. |
+| `onrobot_capabilities` | Verify shared RG and VG provider contracts and endpoint references. |
+| `tmr_ros2_grasping_capabilities` | Verify specialized grasping provider and launch dependency contracts. |
 | `mobile_manipulator_capabilities` | Plan execution entry point and generic adapter validation; no Omron policy inside adapters. |
 | `omron_moma_capabilities` | Correct launch/docs, robot-specific plans, dependencies and coordinated examples. |
 
 ## Validation and decisions
+
+Start with a repeatable, non-motion check that parses all shipped plan XML and
+resolves runner interface and provider references against exported definitions.
+Record unresolved references before changing provider selection, launch
+ownership, or semantic inheritance.
 
 For every discovered capability, record its old and new format, exported files,
 provider pairing, dependent plans and validation outcome; report any skipped
