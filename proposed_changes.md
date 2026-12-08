@@ -1,6 +1,6 @@
 # Capability package alignment: proposed changes
 
-Status: remaining work and future planning. Align capabilities in the workspace
+Status: implementation baseline and remaining work. Align capabilities in the workspace
 with the format already used by `omron_amr_capabilities`, the reference.
 This covers every capability interface, provider and semantic interface, not
 just Omron-specific packages. Check runtime contracts against the deployed
@@ -10,23 +10,20 @@ relative to `src/` unless otherwise stated.
 
 ## Current Baseline
 
-* The saved November 16, 2026 logs show two successful focused builds of
-  `omron_moma_capabilities` and `omron_gripper_capabilities`. A later focused
-  build passed for `grasping_capabilities` and `omron_gripper_capabilities`.
-  The MoMa and Omron gripper test jobs exited successfully, but the available
-  logs do not establish that any tests executed. This is build evidence only,
-  not validation of discovery, launch behavior, or hardware.
+* The November 29, 2026 workspace `colcon build` completed all 118 package
+  jobs without failures (`log/build_2026-11-29_08-10-59` from the workspace
+  root). This supersedes the November 16 focused build evidence. A successful
+  build does not verify launch behavior or hardware.
 * Eight MoMa semantic interfaces now inherit from AMR, Omron gripper, or TMR
   grasping semantics. The three mobile-manipulator interfaces retain their
   generic parents. The MoMa and Omron gripper command/state semantics still
   declare endpoints in `interface` blocks that the semantic loader does not
   read. The new parents do not change effective endpoint names; deployed
   endpoints and any required `remappings` still need verification.
-* The November 29 fetch left local branches unchanged. Fabric was 8 commits
-  behind `origin/experience-integration` (`c2bf2c2`), and Fabric Experience GUI
-  was 5 behind `origin/main` (`d969c80`). Recheck plan validation and generation
-  against the Fabric revision selected for integration; the incoming commits
-  are not part of this local baseline.
+* At the November 29 check, Capabilities2 (`5609584`), Fabric (`fd2bdcd`),
+  Fabric Experience GUI (`d969c80`), and MoMa capabilities (`116ab90`) matched
+  their respective upstream branches. Fabric's plan-validation path has been
+  exercised; generated-plan selection still needs verification.
 
 ## Cascading Semantic Interfaces
 
@@ -114,15 +111,16 @@ remapping order, namespace inheritance, and provider selection.
    all capability packages, and enable the applicable ones through the existing
    launch proxy. If a necessary provider is missing, design it against the
    owning runtime rather than inventing a launch path.
-2. **Resolve external-versus-managed ownership before enabling automatic
-  launches.** The AMR navigation provider starts the hardware and Nav2 stack
-  together; it is not an external-stack mode. Generic Nav2 and perception
-  providers also declare managed launches, with their own configuration. A
-  second stack can conflict with existing nodes and use
-   wrong sensors/maps. Design explicit, tested managed and external modes, with
-   robot-specific configuration and clear start/stop ownership; do not silently
-   start generic Nav2 or perception on live hardware. Determine whether semantic
-   providers or another supported Capabilities2 mechanism are appropriate.
+2. **Configure explicit ownership before enabling automatic launches.** The AMR
+  navigation provider starts the hardware and Nav2 stack together. Generic
+  Nav2 and perception providers also declare managed launches. For stacks
+  started separately, bind dependent capabilities explicitly to a robot-specific
+  `ExternalLaunchRunner` provider with verified readiness endpoints. It does
+  not start or stop the stack and does not prevent a separately selected
+  managed provider from starting a conflicting stack. No shipped robot
+  provider opts into external mode yet. Verify duplicate-stack avoidance and
+  shutdown ownership in simulation; do not silently start generic stacks on
+  live hardware.
 3. Configure and test readiness for the selected runtime, including timeout,
    startup failure, shared dependency lifetime, and cancellation. The supported
    `launch_readiness` schema has examples in
@@ -136,8 +134,7 @@ remapping order, namespace inheritance, and provider selection.
 MoMa has its own navigation providers and semantic interfaces that inherit
 from AMR semantics; verify runtime interoperability with AMR.
 Inventory and align the remaining interface, provider and semantic-interface
-specifications across the affected packages as part of future implementation,
-not in this planning-only change. Consider Omron-specific perception, arm,
+specifications across the affected packages. Consider Omron-specific perception, arm,
 gripper and mobile-manipulator runners used by example plans. Only add an
 interface when it expresses a verified
 robot-specific contract or remapping; avoid duplicating generic contracts
@@ -153,16 +150,15 @@ differs, provide an explicitly compatible robot-specific provider and dependency
 instead of assuming remappings alone control process startup. Update example
 plans, package dependencies and documentation to use the chosen pairings.
 
-**Compatibility gate:** `capabilities2/capabilities2_server/readme.md` says
-registering a semantic interface suppresses generic runnable descriptors for
-its base interface and direct semantic providers take precedence;
-`capabilities2/TODO.md` flags context-aware selection and dependency conflicts
-as unfinished. Test discovery and validation of all affected generic and
-robot-specific plans in the same workspace, with both robots' interfaces
-installed. Decide the migration/selection strategy before registering
-interfaces globally; do not silently make existing examples unavailable or
-launch the wrong robot's stack. Test generated-plan selection, explicit
-providers, lifecycle and rollback, and document any unresolved limitations.
+**Compatibility gate:** Default runnable discovery and generation still hide
+generic pairs when semantic children are registered. For semantic interfaces,
+discovery prefers direct providers over inherited providers. Fabric plan
+validation opts into generic pairs with `GetRunnableSpecs.include_generic`,
+so explicitly named generic providers can validate without changing automatic
+selection. The 29-check smoke test covers AMR, MoMa, and generic Nav2 plans
+with both robots registered. Extend that coverage to the remaining packages
+and test generated-plan selection, context-aware selection, dependency
+conflicts, lifecycle, and rollback without starting the wrong robot's stack.
 
 ## P1: Shared launch wrappers and documentation
 
@@ -234,10 +230,15 @@ review targets, not a list of validated or migrated packages.
 
 ## Validation and decisions
 
-Start with a repeatable, non-motion check that parses all shipped plan XML and
-resolves runner interface and provider references against exported definitions.
-Record unresolved references before changing provider selection, launch
-ownership, or semantic inheritance.
+From the colcon workspace root, run
+`python3 src/omron_moma_capabilities/test/check_plan_references.py` (requires
+PyYAML). It checks package `plans/` XML files and resolves runner references and
+provider dependencies against manifest exports. It reports failures by file and
+returns a nonzero exit status on errors. The source baseline is 55 plans,
+139 runners, 67 interfaces and 73 providers across 13 exporters, with zero
+reference failures. No ROS nodes are started. This does not verify installed
+assets, plugin loading, runtime selection or readiness; keep the separate
+shared-catalog smoke test for runtime validation.
 
 For every discovered capability, record its old and new format, exported files,
 provider pairing, dependent plans and validation outcome; report any skipped
