@@ -129,6 +129,71 @@ remapping order, namespace inheritance, and provider selection.
    checks. Update affected provider/interface specs, launch files, package
    dependencies, and docs together in the implementation phase.
 
+### Ownership Baseline And Target
+
+The operator reports that the Omron MoMa, gripper, OnRobot gripper, and TMR
+ROS 2 launch files are currently started externally. This describes the deployed
+operating model, not the existing provider configuration: shipped launch
+providers can still start managed stacks and must not be used as if they were
+external bindings. Verify the actual launch composition and endpoints before
+changing any deployment.
+
+| Stack | Current ownership | Intended direction |
+| --- | --- | --- |
+| Omron MoMa | External | Move to explicitly managed ownership after simulation and deployment validation; define the exact process boundary. |
+| Gripper and OnRobot grippers | External | Keep external unless a deliberately selected managed deployment replaces the external owner; possible edge-device ownership. |
+| TMR ROS 2 | External | Keep external until its deployment and ownership boundary are explicitly changed and verified. |
+| Lidar and camera | Verify current owner | Potential edge-device ownership; treat as external to MoMa management when the edge owns them. |
+
+Recommended architecture: one authoritative owner per process and hardware
+resource, with explicit managed/external bindings per deployment. Manage the
+MoMa stack at a robot or system lifecycle boundary, not automatically on every
+short-lived plan bond if that would interrupt persistent services. Keep
+edge-owned drivers independently supervised, and make their dependencies
+readiness-only from the robot side. Confirm which components each launch file
+actually starts before splitting or transferring ownership; an external runner
+does not prevent another managed provider from launching the same stack.
+
+Battery observability must be independent of plan and driver handoff. Identify
+the authoritative battery publisher and topic, ensure it remains available
+across capability acquisition/release and edge restarts, and verify timestamps,
+freshness, QoS, namespace, and clock behavior. Represent gaps or stale readings
+as unknown rather than inventing continuity. Validate monitoring and attribution
+separately; managed ownership alone does not make battery data consistent.
+
+### Simulation Acceptance Steps
+
+1. Inventory each stack's launch composition, robot namespace, endpoints,
+  lifecycle owner, dependencies, battery source, and shutdown behavior. Record
+  the intended external binding now and the separate future managed MoMa
+  profile; verify no process or hardware resource has two owners.
+2. Build an isolated ROS domain and fresh capability database using simulated or
+  stubbed endpoints and harmless launch processes. Exclude real hardware
+  drivers, motion commands, and production robot discovery. Rebuild and source
+  the changed server and clients together, and record configuration and logs.
+3. Add explicit robot-specific external providers and dependency bindings with
+  endpoint names, types, readiness checks, and timeouts verified against the
+  selected runtime. Validate the managed MoMa profile separately using only a
+  simulated launch. Ensure an external provider cannot accidentally select a
+  generic or robot-specific managed launch.
+4. Exercise explicit and generated plan selection with both robot catalogs,
+  direct and inherited providers, multiple candidates, and conflicting
+  dependencies. Check the selected full dependency graph before automatic
+  queue/dispatch; reject ambiguous, wrong-robot, or conflicting choices.
+5. Test ready, delayed, absent, and lost endpoints; startup failure, timeout,
+  cancellation, and shutdown. Observe launch-proxy goals and process counts:
+  external acquisition/release must launch and stop nothing; a managed stack
+  starts once, waits for readiness, and stops only under its chosen ownership.
+6. Test two bonds sharing a dependency, handoff, repeated claims, failed
+  acquisition/connect/trigger, bond break, and rollback at every dependency
+  stage. Confirm only the failed attempt's claims are released, remaining
+  owners keep their stack, and unconfirmed shutdown blocks unsafe restart.
+7. Simulate edge restart, delayed or stale battery data, MoMa restart, and
+  network loss. Verify readiness recovery, no duplicate driver, continuous
+  battery publication where expected, explicit telemetry gaps otherwise, and
+  safe shutdown ownership. Capture logs, results, and remaining gaps before
+  any separately approved hardware or motion test.
+
 ## P0: Robot-specific semantic interfaces
 
 MoMa has its own navigation providers and semantic interfaces that inherit
@@ -242,7 +307,8 @@ shared-catalog smoke test for runtime validation.
 
 For every discovered capability, record its old and new format, exported files,
 provider pairing, dependent plans and validation outcome; report any skipped
-definitions and blockers. Before implementation choose the managed/external stack selection and verify
+definitions and blockers. Before implementation configure the stated external
+baseline and verify the planned managed MoMa boundary, and verify
 deployed robot configuration and semantic-interface compatibility strategy;
 request user input if these cannot be inferred safely. Run XML parsing and
 runner-reference checks for all plan files, targeted
